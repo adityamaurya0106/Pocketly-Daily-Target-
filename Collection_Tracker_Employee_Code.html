@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collection Tracker</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy: #101d49;
+  --blue: #1748c8;
+  --purple: #6138e8;
+  --green: #149447;
+  --text: #111a36;
+  --muted: #69738d;
+  --line: #e4e9f4;
+  --surface: #ffffff;
+  --bg: #f3f6fc;
+  font-family: Inter, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
+.app-shell { width: min(1500px, calc(100% - 44px)); margin: 28px auto; }
+
+.assignment-layout { display: grid; grid-template-columns: minmax(420px, 520px) 1fr; gap: 28px; min-height: 760px; }
+.form-card { background: #fff; border: 1px solid #dce5f8; border-radius: 22px; overflow: hidden; box-shadow: 0 18px 55px #1b367015; }
+.form-header { min-height: 150px; padding: 30px 36px; color: #fff; display: flex; align-items: center; gap: 18px; background: linear-gradient(120deg, #092d70, #1755ce 75%, #6739e8); }
+.brand-icon { width: 62px; height: 62px; border: 3px solid #fff; border-radius: 18px; display: grid; place-items: center; font-size: 36px; }
+.form-header h1 { margin: 0; font-size: 28px; letter-spacing: -.7px; }
+.form-header p { margin: 7px 0 0; color: #e6edff; font-size: 15px; }
+.assignment-form { padding: 34px 38px 38px; }
+.field { margin-bottom: 22px; }
+.field label { display: block; margin-bottom: 9px; font-weight: 700; font-size: 15px; }
+.field label span { color: #e33e50; }
+.field input, .field select, .collection-form input { width: 100%; height: 52px; border: 1px solid #bac5d9; border-radius: 10px; background: #fff; padding: 0 15px; color: #17213b; outline: none; transition: .2s; }
+.field input:focus, .field select:focus, .collection-form input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px #6945ed18; }
+.primary-btn { border: 0; color: #fff; border-radius: 10px; padding: 14px 22px; font-weight: 700; background: linear-gradient(110deg, #3156ed, #6b36e8); box-shadow: 0 8px 18px #583de52a; transition: transform .15s, filter .15s; }
+.primary-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.full-btn { width: 100%; margin-top: 7px; height: 56px; font-size: 17px; }
+.full-btn span { margin-left: 8px; font-size: 20px; }
+.form-note { color: #8992a7; text-align: center; font-size: 12px; margin: 17px 0 0; }
+.intro-panel { position: relative; overflow: hidden; border-radius: 22px; padding: 72px 60px; color: #fff; background: linear-gradient(145deg, #101e4a, #1744a7 62%, #6036d7); display: flex; flex-direction: column; justify-content: center; box-shadow: 0 18px 55px #1b36701c; }
+.intro-kicker, .eyebrow, .modal-kicker { letter-spacing: 2px; font-weight: 800; font-size: 11px; color: #b8caff; }
+.intro-panel h2 { position: relative; z-index: 1; font-size: clamp(32px, 4vw, 52px); line-height: 1.18; margin: 18px 0; letter-spacing: -1.8px; }
+.intro-panel h2 span { color: #bdb0ff; }
+.intro-panel > p { position: relative; z-index: 1; max-width: 470px; line-height: 1.8; color: #d8e3ff; }
+.intro-points { position: relative; z-index: 1; display: grid; gap: 18px; margin-top: 38px; }
+.intro-points div { display: flex; align-items: center; gap: 16px; font-weight: 600; }
+.intro-points b { color: #c7baff; border: 1px solid #ffffff55; border-radius: 9px; padding: 10px; }
+.intro-circle { position: absolute; border: 1px solid #ffffff20; border-radius: 50%; }
+.circle-one { width: 440px; height: 440px; right: -160px; top: -130px; }
+.circle-two { width: 320px; height: 320px; right: -90px; top: -70px; }
+
+.dashboard-page { background: #f7f9fe; border: 1px solid #dfe5f1; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 55px #1b367015; }
+.topbar { min-height: 70px; padding: 0 28px; display: flex; justify-content: space-between; align-items: center; background: var(--navy); color: #fff; gap: 18px; }
+.nav-brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 800; white-space: nowrap; }
+.brand-mark { font-size: 30px; }
+.nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nav-btn { border: 0; border-radius: 8px; padding: 11px 14px; color: #e6eaff; background: transparent; font-size: 13px; font-weight: 600; }
+.nav-btn:hover, .nav-btn.active { background: #4d42d8; color: #fff; }
+.reset-btn { color: #ffc8c8; }
+.dashboard-content { padding: 26px; }
+.welcome-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 15px; }
+.eyebrow { color: #6c58d9; margin: 0 0 7px; }
+.welcome-row h2 { margin: 0; font-size: 25px; letter-spacing: -.6px; }
+.subline { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; margin: 9px 0 0; }
+.subline i { width: 4px; height: 4px; background: #aab2c3; border-radius: 50%; }
+.date-chip { border: 1px solid var(--line); background: white; border-radius: 9px; padding: 11px 15px; font-size: 13px; color: #4e5a75; white-space: nowrap; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 16px; }
+.stat-card { display: flex; align-items: center; gap: 15px; min-height: 92px; border-radius: 13px; padding: 16px; border: 1px solid transparent; }
+.stat-card p { margin: 0 0 5px; font-size: 12px; color: #56617a; font-weight: 600; }
+.stat-card strong { font-size: clamp(18px, 2vw, 24px); letter-spacing: -.5px; }
+.stat-icon { width: 43px; height: 43px; border-radius: 12px; display: grid; place-items: center; font-size: 25px; font-weight: 800; background: #ffffffa8; }
+.stat-blue { background: #eaf1ff; border-color: #dce7ff; } .stat-blue .stat-icon { color: #2452c5; }
+.stat-green { background: #e9f9ee; border-color: #d8f3e1; } .stat-green .stat-icon { color: #168b49; }
+.stat-purple { background: #f0ebff; border-color: #e5dcff; } .stat-purple .stat-icon { color: #6844d9; }
+.stat-orange { background: #fff4e3; border-color: #ffebc9; } .stat-orange .stat-icon { color: #d58a14; }
+.main-grid { display: grid; grid-template-columns: 1.25fr .9fr; gap: 15px; margin-bottom: 15px; }
+.panel { background: #fff; border: 1px solid #e2e8f3; border-radius: 13px; padding: 19px; min-width: 0; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.panel-heading > div { display: flex; align-items: center; gap: 10px; }
+.panel-heading h3 { margin: 0; font-size: 16px; }
+.heading-icon { color: #563cda; font-size: 25px; font-weight: 800; }
+.progress-content { display: grid; grid-template-columns: minmax(180px, .9fr) 1.1fr; align-items: center; gap: 16px; }
+.donut-wrap { display: grid; place-items: center; padding: 8px; }
+.donut { --progress: 0deg; width: 190px; height: 190px; border-radius: 50%; background: conic-gradient(#6138e8 var(--progress), #e7eaf2 var(--progress)); display: grid; place-items: center; transform: rotate(-90deg); }
+.donut-inner { transform: rotate(90deg); width: 154px; height: 154px; background: white; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.donut-inner strong { font-size: 27px; letter-spacing: -1px; }
+.donut-inner span { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.milestones { display: grid; gap: 12px; }
+.milestone { display: grid; grid-template-columns: 25px 1fr auto; align-items: center; gap: 8px; font-size: 13px; color: #536078; padding-bottom: 10px; border-bottom: 1px solid #edf0f6; }
+.milestone strong { color: #18213b; }
+.milestone-check { width: 22px; height: 22px; border: 1.5px solid #cbd2df; border-radius: 50%; display: grid; place-items: center; color: transparent; font-size: 13px; }
+.milestone.done .milestone-check { background: #19a65a; color: white; border-color: #19a65a; }
+.reward-status { border-radius: 9px; background: #f5f3ff; color: #5b43c8; padding: 11px; font-size: 12px; line-height: 1.5; }
+.collection-form { display: grid; gap: 12px; }
+.collection-form input { height: 51px; }
+.collection-form .primary-btn { height: 49px; }
+.small-help { color: #8790a4; font-size: 11px; line-height: 1.6; margin: 12px 0 0; }
+.lower-grid { display: grid; grid-template-columns: 1.45fr .85fr; gap: 15px; margin-bottom: 15px; }
+.chart-area { display: grid; grid-template-columns: 54px 1fr; align-items: stretch; min-height: 190px; }
+.chart-y-labels { display: flex; flex-direction: column; justify-content: space-between; padding: 4px 7px 25px 0; text-align: right; color: #8992a7; font-size: 10px; }
+#collectionChart { width: 100%; height: 190px; overflow: visible; }
+#chartGrid line { stroke: #e9edf5; stroke-dasharray: 4 5; }
+#chartArea { fill: url(#areaFill); }
+#chartLine { fill: none; stroke: #6138e8; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.chart-point { fill: #6138e8; stroke: white; stroke-width: 3; }
+.chart-legend { display: flex; justify-content: space-between; color: #8992a7; font-size: 11px; margin-top: 5px; }
+.chart-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #6138e8; margin-right: 5px; }
+.summary-row { display: flex; justify-content: space-between; gap: 10px; padding: 13px 0; border-bottom: 1px solid #edf0f6; font-size: 12px; color: #657089; }
+.summary-row strong { color: #17213b; }
+.reward-row { background: #e9f9ee; border: 0; border-radius: 8px; margin-top: 10px; padding: 12px; color: #168b49; font-weight: 700; }
+.reward-row strong { color: #168b49; }
+.history-panel { margin-bottom: 4px; }
+.history-count { color: #8790a4; font-size: 11px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 12px; }
+th { text-align: left; padding: 12px; color: #768199; background: #f7f8fc; font-weight: 700; }
+td { padding: 13px 12px; border-bottom: 1px solid #edf0f6; color: #4d5871; }
+td strong { color: #17213b; }
+.empty-state { text-align: center; color: #929bad; padding: 24px; }
+
+.modal-backdrop { position: fixed; inset: 0; z-index: 20; background: #101a35a8; display: grid; place-items: center; padding: 20px; }
+.reward-modal { width: min(430px, 100%); background: white; border-radius: 20px; padding: 35px 30px 28px; text-align: center; position: relative; box-shadow: 0 25px 90px #0004; animation: pop .22s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal-close { position: absolute; top: 12px; right: 16px; border: 0; background: transparent; font-size: 27px; color: #778096; }
+.trophy { font-size: 54px; margin-bottom: 8px; }
+.modal-kicker { color: #7a63dd; margin: 0; }
+.reward-modal h2 { font-size: 27px; margin: 8px 0; }
+.reward-modal > p:not(.modal-kicker) { color: #68728a; font-size: 14px; }
+.earned-box { background: #e9f9ee; border-radius: 10px; padding: 14px; margin: 20px 0; color: #267c48; font-size: 14px; }
+.earned-box strong { font-size: 21px; margin-left: 5px; }
+.modal-ok { min-width: 150px; }
+.toast { position: fixed; right: 24px; bottom: 24px; background: #15234b; color: white; padding: 14px 18px; border-radius: 10px; box-shadow: 0 8px 25px #0002; z-index: 30; font-size: 13px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+@media (max-width: 1050px) {
+  .assignment-layout { grid-template-columns: 1fr; }
+  .intro-panel { min-height: 420px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .main-grid, .lower-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 650px) {
+  .app-shell { width: calc(100% - 20px); margin: 10px auto; }
+  .assignment-layout { gap: 14px; }
+  .form-header { padding: 23px; min-height: 120px; }
+  .form-header h1 { font-size: 22px; }
+  .assignment-form { padding: 25px 22px; }
+  .intro-panel { padding: 38px 28px; min-height: 390px; }
+  .topbar { align-items: flex-start; flex-direction: column; padding: 17px; }
+  .nav-actions { width: 100%; }
+  .nav-btn { padding: 9px 10px; }
+  .dashboard-content { padding: 15px; }
+  .welcome-row { align-items: flex-start; flex-direction: column; }
+  .welcome-row h2 { font-size: 21px; }
+  .stats-grid { gap: 8px; }
+  .stat-card { min-height: 82px; padding: 10px; gap: 9px; }
+  .stat-icon { width: 34px; height: 34px; font-size: 20px; }
+  .stat-card p { font-size: 10px; }
+  .stat-card strong { font-size: 16px; }
+  .progress-content { grid-template-columns: 1fr; }
+  .donut { width: 165px; height: 165px; }
+  .donut-inner { width: 133px; height: 133px; }
+  .donut-inner strong { font-size: 23px; }
+  .panel { padding: 14px; }
+  .chart-area { grid-template-columns: 40px 1fr; }
+  .subline { flex-wrap: wrap; }
+}
+
+</style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- PAGE 1: ASSIGNMENT FORM -->
+    <section id="assignmentPage" class="assignment-layout">
+      <div class="form-card">
+        <header class="form-header">
+          <div class="brand-icon">◉</div>
+          <div>
+            <h1>Collection Tracker</h1>
+            <p>Agent Assignment Form</p>
+          </div>
+        </header>
+
+        <form id="assignmentForm" class="assignment-form">
+          <div class="field">
+            <label for="assignmentDate">Date <span>*</span></label>
+            <input type="date" id="assignmentDate" required />
+          </div>
+
+          <div class="field">
+            <label for="agentName">Name <span>*</span></label>
+            <input type="text" id="agentName" placeholder="Enter agent name" required />
+          </div>
+
+          <div class="field">
+            <label for="thirdCode">Employee Code <span>*</span></label>
+            <input type="text" id="thirdCode" placeholder="Enter employee code" required />
+          </div>
+
+          <div class="field">
+            <label for="assignAmount">Assign Amount (₹) <span>*</span></label>
+            <input type="number" id="assignAmount" min="1" step="0.01" placeholder="e.g. 100000" required />
+          </div>
+
+          <div class="field">
+            <label for="sprint">Sprint <span>*</span></label>
+            <select id="sprint" required>
+              <option value="">Select sprint</option>
+              <option value="1">Sprint 1</option>
+              <option value="2">Sprint 2</option>
+              <option value="3">Sprint 3</option>
+              <option value="4">Sprint 4</option>
+              <option value="5">Sprint 5</option>
+            </select>
+          </div>
+
+          <button class="primary-btn full-btn" type="submit">Open Dashboard <span>→</span></button>
+          <p class="form-note">Your assignment and collection entries are saved in this browser.</p>
+        </form>
+      </div>
+
+      <aside class="intro-panel">
+        <div class="intro-kicker">AGENT WORKSPACE</div>
+        <h2>Track every collection.<br /><span>Celebrate every target.</span></h2>
+        <p>Enter your daily assignment details to open your personal collection dashboard.</p>
+        <div class="intro-points">
+          <div><b>01</b><span>Enter assignment details</span></div>
+          <div><b>02</b><span>Update collection amount</span></div>
+          <div><b>03</b><span>Watch your efficiency grow</span></div>
+        </div>
+        <div class="intro-circle circle-one"></div>
+        <div class="intro-circle circle-two"></div>
+      </aside>
+    </section>
+
+    <!-- PAGE 2: DASHBOARD -->
+    <section id="dashboardPage" class="dashboard-page hidden">
+      <nav class="topbar">
+        <div class="nav-brand"><span class="brand-mark">◉</span> Collection Tracker</div>
+        <div class="nav-actions">
+          <button class="nav-btn active" type="button">Dashboard</button>
+          <button class="nav-btn" id="historyNav" type="button">History</button>
+          <button class="nav-btn" id="editAssignmentBtn" type="button">Edit Assignment</button>
+          <button class="nav-btn reset-btn" id="resetBtn" type="button">Reset</button>
+        </div>
+      </nav>
+
+      <div class="dashboard-content">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">YOUR PERFORMANCE</p>
+            <h2>Welcome, <span id="welcomeName">Agent</span> 👋</h2>
+            <p class="subline"><span id="welcomeCode">Code</span><i></i><span id="welcomeSprint">Sprint 1</span><i></i><span id="welcomeDate">Date</span></p>
+          </div>
+          <div class="date-chip" id="dateChip">Today</div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card stat-blue">
+            <div class="stat-icon">▱</div>
+            <div><p>Assign Amount</p><strong id="assignDisplay">₹0</strong></div>
+          </article>
+          <article class="stat-card stat-green">
+            <div class="stat-icon">₹</div>
+            <div><p>Total Collection</p><strong id="collectionDisplay">₹0</strong></div>
+          </article>
+          <article class="stat-card stat-purple">
+            <div class="stat-icon">％</div>
+            <div><p>Efficiency</p><strong id="efficiencyDisplay">0.00%</strong></div>
+          </article>
+          <article class="stat-card stat-orange">
+            <div class="stat-icon">★</div>
+            <div><p>Target Reward</p><strong id="rewardDisplay">₹0</strong></div>
+          </article>
+        </div>
+
+        <div class="main-grid">
+          <article class="panel progress-panel">
+            <div class="panel-heading"><div><span class="heading-icon">◎</span><h3>Target Progress</h3></div></div>
+            <div class="progress-content">
+              <div class="donut-wrap">
+                <div class="donut" id="efficiencyDonut">
+                  <div class="donut-inner">
+                    <strong id="donutPercent">0.00%</strong>
+                    <span>Efficiency</span>
+                  </div>
+                </div>
+              </div>
+              <div class="milestones">
+                <div class="milestone" id="milestone3">
+                  <span class="milestone-check">✓</span><span>3% Target</span><strong>₹200</strong>
+                </div>
+                <div class="milestone" id="milestone5">
+                  <span class="milestone-check">✓</span><span>5% Target</span><strong>₹300</strong>
+                </div>
+                <div class="reward-status" id="rewardStatus">Reach 3% efficiency to unlock your first reward.</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel add-panel">
+            <div class="panel-heading"><div><span class="heading-icon">＋</span><h3>Add Collection</h3></div></div>
+            <form id="collectionForm" class="collection-form">
+              <label class="sr-only" for="collectionAmount">Collection amount</label>
+              <input type="number" id="collectionAmount" min="0.01" step="0.01" placeholder="Enter collection amount (₹)" required />
+              <button class="primary-btn" type="submit">Submit Collection →</button>
+            </form>
+            <p class="small-help">Enter only the new payment received. It will be added to total collection.</p>
+          </article>
+        </div>
+
+        <div class="lower-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><span class="heading-icon">▥</span><h3>Collection Progress</h3></div></div>
+            <div class="chart-area">
+              <div class="chart-y-labels"><span id="yTop">₹0</span><span id="yMid">₹0</span><span>₹0</span></div>
+              <svg id="collectionChart" viewBox="0 0 720 230" role="img" aria-label="Collection progress graph">
+                <defs>
+                  <linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#6945ed" stop-opacity=".28"/>
+                    <stop offset="100%" stop-color="#6945ed" stop-opacity=".02"/>
+                  </linearGradient>
+                </defs>
+                <g id="chartGrid"></g>
+                <path id="chartArea" d=""></path>
+                <polyline id="chartLine" points=""></polyline>
+                <g id="chartPoints"></g>
+              </svg>
+            </div>
+            <div class="chart-legend"><span><i></i> Cumulative collection</span><span id="chartSummary">₹0 collected</span></div>
+          </article>
+
+          <article class="panel summary-panel">
+            <div class="panel-heading"><div><span class="heading-icon">▤</span><h3>Collection Summary</h3></div></div>
+            <div class="summary-row"><span>Assign Amount</span><strong id="summaryAssign">₹0</strong></div>
+            <div class="summary-row"><span>Total Collection</span><strong id="summaryCollection">₹0</strong></div>
+            <div class="summary-row"><span>Efficiency</span><strong id="summaryEfficiency">0.00%</strong></div>
+            <div class="summary-row reward-row"><span>Current Reward</span><strong id="summaryReward">₹0</strong></div>
+          </article>
+        </div>
+
+        <article class="panel history-panel" id="historyPanel">
+          <div class="panel-heading">
+            <div><span class="heading-icon">▣</span><h3>Collection History</h3></div>
+            <span class="history-count" id="historyCount">0 entries</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Date & Time</th><th>Payment Added</th><th>Total Collection</th><th>Efficiency</th></tr></thead>
+              <tbody id="historyTableBody"><tr><td colspan="5" class="empty-state">No collection entries yet.</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- REWARD POPUP -->
+  <div class="modal-backdrop hidden" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="reward-modal">
+      <button class="modal-close" id="closeModal" type="button" aria-label="Close">×</button>
+      <div class="trophy">🏆</div>
+      <p class="modal-kicker">TARGET ACHIEVED</p>
+      <h2 id="modalTitle">Congratulations!</h2>
+      <p id="modalMessage">You have achieved 3% efficiency.</p>
+      <div class="earned-box">Your current reward: <strong id="modalReward">₹200</strong></div>
+      <button class="primary-btn modal-ok" id="modalOk" type="button">Continue</button>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+  <script>
+const STORAGE_KEY = "collectionTrackerData_v1";
+
+const $ = (id) => document.getElementById(id);
+const assignmentPage = $("assignmentPage");
+const dashboardPage = $("dashboardPage");
+const rewardModal = $("rewardModal");
+
+let appData = null;
+let toastTimer = null;
+
+function localDateValue() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset();
+  return new Date(now.getTime() - offset * 60000).toISOString().slice(0, 10);
+}
+
+function formatCurrency(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2
+  }).format(Number(value) || 0);
+}
+
+function formatNumber(value) {
+  return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(value) || 0);
+}
+
+function formatDate(dateString) {
+  if (!dateString) return "";
+  const date = new Date(dateString + "T00:00:00");
+  return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
+
+function showToast(message) {
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.add("hidden"), 2800);
+}
+
+function showAssignmentPage() {
+  assignmentPage.classList.remove("hidden");
+  dashboardPage.classList.add("hidden");
+}
+
+function showDashboardPage() {
+  assignmentPage.classList.add("hidden");
+  dashboardPage.classList.remove("hidden");
+  renderDashboard();
+}
+
+function getEfficiency() {
+  if (!appData || Number(appData.assignAmount) <= 0) return 0;
+  return (appData.totalCollection / appData.assignAmount) * 100;
+}
+
+function getReward(efficiency) {
+  if (efficiency >= 5) return 300;
+  if (efficiency >= 3) return 200;
+  return 0;
+}
+
+function getAchievedTarget(efficiency) {
+  if (efficiency >= 5) return 5;
+  if (efficiency >= 3) return 3;
+  return 0;
+}
+
+function openRewardModal(target) {
+  const reward = target === 5 ? 300 : 200;
+  $("modalTitle").textContent = "Congratulations!";
+  $("modalMessage").textContent = `You have achieved ${target}% efficiency.`;
+  $("modalReward").textContent = formatCurrency(reward);
+  rewardModal.classList.remove("hidden");
+}
+
+function closeRewardModal() {
+  rewardModal.classList.add("hidden");
+}
+
+function renderDashboard() {
+  if (!appData) return;
+
+  const efficiency = getEfficiency();
+  const reward = getReward(efficiency);
+  const target = getAchievedTarget(efficiency);
+  const displayEfficiency = `${efficiency.toFixed(2)}%`;
+  const dateLabel = formatDate(appData.date);
+
+  $("welcomeName").textContent = appData.name;
+  $("welcomeCode").textContent = appData.code;
+  $("welcomeSprint").textContent = `Sprint ${appData.sprint}`;
+  $("welcomeDate").textContent = dateLabel;
+  $("dateChip").textContent = dateLabel;
+
+  $("assignDisplay").textContent = formatCurrency(appData.assignAmount);
+  $("collectionDisplay").textContent = formatCurrency(appData.totalCollection);
+  $("efficiencyDisplay").textContent = displayEfficiency;
+  $("rewardDisplay").textContent = formatCurrency(reward);
+  $("donutPercent").textContent = displayEfficiency;
+
+  // The ring is capped visually at 100%; the displayed efficiency remains exact.
+  const ringPercent = Math.min(efficiency, 100);
+  $("efficiencyDonut").style.setProperty("--progress", `${ringPercent * 3.6}deg`);
+
+  $("milestone3").classList.toggle("done", efficiency >= 3);
+  $("milestone5").classList.toggle("done", efficiency >= 5);
+
+  let status = "Reach 3% efficiency to unlock your first reward.";
+  if (efficiency >= 5) status = "5% target achieved! Your final reward is ₹300.";
+  else if (efficiency >= 3) status = "3% target achieved! Reach 5% to upgrade your reward to ₹300.";
+  else {
+    const remaining = Math.max(0, appData.assignAmount * 0.03 - appData.totalCollection);
+    status = `Collect ${formatCurrency(remaining)} more to reach the 3% target.`;
+  }
+  $("rewardStatus").textContent = status;
+
+  $("summaryAssign").textContent = formatCurrency(appData.assignAmount);
+  $("summaryCollection").textContent = formatCurrency(appData.totalCollection);
+  $("summaryEfficiency").textContent = displayEfficiency;
+  $("summaryReward").textContent = formatCurrency(reward);
+
+  renderHistory();
+  renderChart();
+}
+
+function renderHistory() {
+  const body = $("historyTableBody");
+  const entries = appData.entries || [];
+  $("historyCount").textContent = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+
+  if (!entries.length) {
+    body.innerHTML = '<tr><td colspan="5" class="empty-state">No collection entries yet.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = [...entries].reverse().map((entry, index) => `
+    <tr>
+      <td>${entries.length - index}</td>
+      <td>${escapeHTML(entry.timeLabel)}</td>
+      <td><strong>${formatCurrency(entry.amount)}</strong></td>
+      <td>${formatCurrency(entry.totalAfter)}</td>
+      <td>${Number(entry.efficiencyAfter).toFixed(2)}%</td>
+    </tr>
+  `).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[char]));
+}
+
+function renderChart() {
+  const entries = appData.entries || [];
+  const points = [{ total: 0, label: "Start" }, ...entries.map((entry, index) => ({
+    total: Number(entry.totalAfter),
+    label: `Payment ${index + 1}`
+  }))];
+
+  // Keep the graph readable even when many payments are entered.
+  const visible = points.length > 9 ? [points[0], ...points.slice(-8)] : points;
+  const width = 720, height = 230, left = 12, right = 12, top = 12, bottom = 25;
+  const plotW = width - left - right;
+  const plotH = height - top - bottom;
+  const maxValue = Math.max(Number(appData.assignAmount), ...visible.map(p => p.total), 1);
+  const scaleMax = maxValue * 1.08;
+
+  const coords = visible.map((point, index) => {
+    const x = visible.length === 1 ? left : left + (plotW * index / (visible.length - 1));
+    const y = top + plotH - (point.total / scaleMax) * plotH;
+    return { x, y, total: point.total };
+  });
+
+  const grid = [0, 1, 2, 3].map(i => {
+    const y = top + (plotH * i / 3);
+    return `<line x1="${left}" y1="${y}" x2="${width-right}" y2="${y}"></line>`;
+  }).join("");
+  $("chartGrid").innerHTML = grid;
+
+  const linePoints = coords.map(p => `${p.x},${p.y}`).join(" ");
+  $("chartLine").setAttribute("points", linePoints);
+  const areaPath = `M ${coords[0].x} ${top + plotH} L ${coords.map(p => `${p.x} ${p.y}`).join(" L ")} L ${coords[coords.length - 1].x} ${top + plotH} Z`;
+  $("chartArea").setAttribute("d", areaPath);
+
+  $("chartPoints").innerHTML = coords.map(p =>
+    `<circle class="chart-point" cx="${p.x}" cy="${p.y}" r="6"><title>${formatCurrency(p.total)}</title></circle>`
+  ).join("");
+
+  $("yTop").textContent = formatCurrency(scaleMax);
+  $("yMid").textContent = formatCurrency(scaleMax / 2);
+  $("chartSummary").textContent = `${formatCurrency(appData.totalCollection)} collected`;
+}
+
+function handleAssignmentSubmit(event) {
+  event.preventDefault();
+
+  const date = $("assignmentDate").value;
+  const name = $("agentName").value.trim();
+  const code = $("thirdCode").value.trim();
+  const assignAmount = Number($("assignAmount").value);
+  const sprint = $("sprint").value;
+
+  if (!date || !name || !code || !sprint || !Number.isFinite(assignAmount) || assignAmount <= 0) {
+    alert("Please fill all assignment details correctly.");
+    return;
+  }
+
+  appData = {
+    date, name, code, assignAmount, sprint: Number(sprint),
+    totalCollection: 0,
+    entries: [],
+    notified3: false,
+    notified5: false,
+    createdAt: new Date().toISOString()
+  };
+  saveData();
+  showDashboardPage();
+  showToast("Assignment saved. Your dashboard is ready.");
+}
+
+function handleCollectionSubmit(event) {
+  event.preventDefault();
+  if (!appData) return;
+
+  const amountInput = $("collectionAmount");
+  const amount = Number(amountInput.value);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter a collection amount greater than zero.");
+    amountInput.focus();
+    return;
+  }
+
+  const previousEfficiency = getEfficiency();
+  appData.totalCollection = Number((appData.totalCollection + amount).toFixed(2));
+  const newEfficiency = getEfficiency();
+  const timeLabel = new Date().toLocaleString("en-IN", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  });
+
+  appData.entries.push({
+    amount,
+    totalAfter: appData.totalCollection,
+    efficiencyAfter: newEfficiency,
+    timeLabel
+  });
+
+  // Show a milestone popup once when it is first reached.
+  // If a single payment jumps straight to 5%, show only the higher ₹300 reward.
+  let popupTarget = null;
+  if (newEfficiency >= 5 && !appData.notified5) {
+    appData.notified5 = true;
+    appData.notified3 = true;
+    popupTarget = 5;
+  } else if (newEfficiency >= 3 && !appData.notified3) {
+    appData.notified3 = true;
+    popupTarget = 3;
+  }
+
+  saveData();
+  renderDashboard();
+  amountInput.value = "";
+
+  if (popupTarget) openRewardModal(popupTarget);
+  else showToast(`Collection added: ${formatCurrency(amount)}.`);
+}
+
+function resetAssignment() {
+  const confirmed = confirm("Reset this assignment and its collection history? This cannot be undone.");
+  if (!confirmed) return;
+  localStorage.removeItem(STORAGE_KEY);
+  appData = null;
+  $("assignmentForm").reset();
+  $("assignmentDate").value = localDateValue();
+  showAssignmentPage();
+  showToast("Assignment reset.");
+}
+
+function editAssignment() {
+  if (!appData) return;
+  $("assignmentDate").value = appData.date;
+  $("agentName").value = appData.name;
+  $("thirdCode").value = appData.code;
+  $("assignAmount").value = appData.assignAmount;
+  $("sprint").value = String(appData.sprint);
+  showAssignmentPage();
+  showToast("Update the details and submit to start a new assignment.");
+}
+
+function init() {
+  $("assignmentDate").value = localDateValue();
+  $("assignmentForm").addEventListener("submit", handleAssignmentSubmit);
+  $("collectionForm").addEventListener("submit", handleCollectionSubmit);
+  $("resetBtn").addEventListener("click", resetAssignment);
+  $("editAssignmentBtn").addEventListener("click", editAssignment);
+  $("historyNav").addEventListener("click", () => {
+    $("historyPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("closeModal").addEventListener("click", closeRewardModal);
+  $("modalOk").addEventListener("click", closeRewardModal);
+  rewardModal.addEventListener("click", (event) => {
+    if (event.target === rewardModal) closeRewardModal();
+  });
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      appData = JSON.parse(saved);
+      if (appData && appData.assignAmount > 0 && Array.isArray(appData.entries)) {
+        showDashboardPage();
+        return;
+      }
+    }
+  } catch (error) {
+    console.warn("Saved Collection Tracker data could not be read:", error);
+  }
+  showAssignmentPage();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+
+</script>
+</body>
+</html>
